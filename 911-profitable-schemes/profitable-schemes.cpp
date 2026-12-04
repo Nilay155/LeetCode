@@ -1,32 +1,31 @@
 class Solution {
-public:
-    int totalPeople;
-    int groupSize;
-    int minProfit;
+private:
+    int MOD = 1e9 + 7;
     int dp[101][101][101];
-    int mod = 1e9 + 7;
-    int solve(int i, int currProfit, int currPeople, vector<int>& group, vector<int>& profit){
-        if(currPeople>totalPeople){
-            return 0;
-        }
-        if(i == groupSize){
-            if(currProfit == minProfit){
-                return 1;
-            }else{
-                return 0;
-            }
-        }
-        if(dp[i][currProfit][currPeople]!= -1) return dp[i][currProfit][currPeople];
-        int take = solve(i+1, min(currProfit + profit[i], minProfit), currPeople+group[i], group, profit);
-        int nottake = solve(i+1, currProfit, currPeople, group, profit);
 
-        return dp[i][currProfit][currPeople] = (take + nottake)%mod;
+    int totalSchemes(int n,int &minProfit,int totalProfit,vector<int> &group,vector<int> &profit,int i) {
+        if(i >= group.size() && n >= 0) {
+            if(totalProfit >= minProfit)
+                return 1;
+            else
+                return 0;
+        }
+
+        if(i >= group.size() || n < 0)
+            return 0; 
+
+        if(dp[n][totalProfit][i] != -1)
+            return dp[n][totalProfit][i];
+            
+        int notPick = totalSchemes(n,minProfit,totalProfit,group,profit,i + 1) % MOD;
+
+        int pick = totalSchemes(n - group[i],minProfit,min(100,totalProfit + profit[i]),group,profit,i + 1) % MOD;
+
+        return dp[n][totalProfit][i] = (notPick + pick) % MOD;
     }
-    int profitableSchemes(int n, int mini, vector<int>& group, vector<int>& profit) {
-        totalPeople = n;
-        groupSize = group.size();
-        minProfit = mini;
-        memset(dp, -1, sizeof(dp));
-        return solve(0, 0, 0, group, profit);
+public:
+    int profitableSchemes(int n, int minProfit, vector<int>& group, vector<int>& profit) {
+        memset(dp,-1,sizeof(dp));
+        return totalSchemes(n,minProfit,0,group,profit,0);
     }
 };
