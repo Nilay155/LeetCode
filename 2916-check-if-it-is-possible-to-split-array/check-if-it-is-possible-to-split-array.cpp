@@ -40,11 +40,19 @@ private:
     }
 public:
     bool canSplitArray(vector<int>& nums, int m) {
+        // int n = nums.size();
+        // for(int i = 1 ; i < n ; i++) {
+        //     nums[i] += nums[i - 1];
+        // }
+        // memset(dp,-1,sizeof(dp));
+        // return split(nums,0,n - 1,m);
+
         int n = nums.size();
+        if(n <= 2)
+            return true;
         for(int i = 1 ; i < n ; i++) {
-            nums[i] += nums[i - 1];
+            if(nums[i] + nums[i - 1] >= m)
+                return true;
         }
-        memset(dp,-1,sizeof(dp));
-        return split(nums,0,n - 1,m);
-    }
+        return false;}
 };
